@@ -158,10 +158,8 @@ const CONFIG = {
     ],
   },
 
-  /* Left blank so guest details/IDs are never posted to another couple's
-     Google Sheet. Add your own deployed Google Apps Script /exec URL here. */
   attendance: {
-    endpoint: '',
+    endpoint: 'https://script.google.com/macros/s/AKfycbzduExo-dZqOAEGCBl5fFP5Hx3VnpJ1oqKRlSGq7pArbnhIqm8xiJR-dMQLerzOGUfAfg/exec',
     travelModes: ['Flight', 'Train', 'Car'],
     ticketlessModes: ['Car'],
     dateMin: '2027-02-01',
