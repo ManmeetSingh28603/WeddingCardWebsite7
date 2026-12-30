@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#3c1d4e" />
+  <title>Invite builder — Vipul &amp; Aanchal</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233c1d4e' stroke='%23e4c27a' stroke-width='2'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle' fill='%23e4c27a' font-family='serif'%3E%E0%A5%90%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500&family=Italiana&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --ground: #3c1d4e;
+    --surface: rgba(74, 36, 96, 0.58);
+    --surface-hover: rgba(90, 44, 116, 0.72);
+    --input-bg: rgba(34, 14, 46, 0.75);
+    --ivory: #fdf6ec;
+    --cream: #eadcc8;
+    --muted: #d5c1a6;
+    --gold: #e4c27a;
+    --gold-bright: #f2da9e;
+    --line: rgba(228, 194, 122, 0.34);
+    --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --body: "Cormorant Garamond", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    padding: clamp(28px, 6vw, 60px) clamp(18px, 5vw, 34px) 80px;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(126, 68, 158, 0.28), transparent 62%),
+      linear-gradient(180deg, #3c1d4e 0%, #321642 52%, #2b123a 100%);
+    color: var(--cream);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  main { max-width: 620px; margin: 0 auto; }
+
+  .crest-mini {
+    display: block;
+    width: 112px;
+    height: auto;
+    margin: 0 0 18px;
+    filter: drop-shadow(0 6px 18px rgba(14, 4, 22, 0.55));
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    color: var(--gold-bright);
+    font-family: Italiana, serif;
+    font-weight: 400;
+    font-size: clamp(2.2rem, 8vw, 3rem);
+    line-height: 1;
+  }
+  .sub {
+    margin: 0 0 34px;
+    color: var(--gold);
+    font-family: var(--sans);
+    font-size: .74rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+  h2 {
+    margin: 34px 0 12px;
+    color: var(--gold);
+    font-family: var(--sans);
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+  }
+
+  /* Function & section checkboxes */
+  .events { display: grid; gap: 8px; }
+  .evt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease;
+  }
+  .evt:hover { border-color: rgba(228, 194, 122, 0.72); background: var(--surface-hover); }
+  .evt input { width: 19px; height: 19px; accent-color: var(--gold); cursor: pointer; flex: none; }
+  .evt-name { flex: 1; color: var(--ivory); font-size: 1.16rem; font-weight: 500; line-height: 1.18; }
+  .evt-sub {
+    display: block;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: .6rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .evt-when {
+    color: var(--gold);
+    font-family: var(--sans);
+    font-size: .64rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button {
+    padding: .58rem 1.05rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--gold-bright);
+    font-family: var(--sans);
+    font-size: .66rem;
+    font-weight: 500;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease, filter .18s ease;
+  }
+  button:hover { background: rgba(228, 194, 122, 0.14); border-color: rgba(228, 194, 122, 0.68); }
+
+  /* Output card */
+  .out {
+    margin-top: 10px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .link {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--ivory);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.45;
+    word-break: break-all;
+    resize: vertical;
+    min-height: 76px;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .primary {
+    border-color: rgba(242, 218, 158, 0.55);
+    background: linear-gradient(180deg, #ecd08d 0%, #d4ac5c 55%, #b88c3a 100%);
+    color: #2b123a;
+    font-weight: 600;
+  }
+  .primary:hover { filter: brightness(1.06); background: linear-gradient(180deg, #ecd08d 0%, #d4ac5c 55%, #b88c3a 100%); }
+  .note {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: .95rem;
+    font-style: italic;
+  }
+  .warn { color: #ff9bb0; font-style: normal; }
+  code {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(228, 194, 122, 0.16);
+    color: var(--gold-bright);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .86em;
+  }
+  .how { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .how p { margin: 0 0 12px; color: var(--cream); }
+</style>
+</head>
+<body>
+<main>
+  <img class="crest-mini" src="assets/hero/singhal-crest.png" alt="V &amp; A — Singhal Family" draggable="false" />
+  <h1>Invite builder</h1>
+  <p class="sub">Vipul &amp; Aanchal — internal</p>
+
+  <h2>Which functions is this guest invited to?</h2>
+  <div class="events" id="events"></div>
+  <div class="row">
+    <button type="button" id="all">Select all</button>
+    <button type="button" id="none">Clear</button>
+  </div>
+
+  <h2>Sections</h2>
+  <div class="events">
+    <label class="evt">
+      <input type="checkbox" id="business" checked />
+      <span class="evt-name">Business Details</span>
+      <span class="evt-when">Shown by default</span>
+    </label>
+    <label class="evt">
+      <input type="checkbox" id="attendance" checked />
+      <span class="evt-name">Confirm Your Presence</span>
+      <span class="evt-when">Shown by default</span>
+    </label>
+  </div>
+
+  <h2>Their link</h2>
+  <div class="out">
+    <textarea class="link" id="link" readonly rows="3"></textarea>
+    <div class="actions">
+      <button type="button" class="primary" id="copy">Copy link</button>
+      <button type="button" id="wa">Send on WhatsApp</button>
+      <button type="button" id="open">Preview</button>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
+
+  <div class="how">
+    <h2>How it works</h2>
+    <p>There is one invitation. The link carries the selected functions, so each guest
+       sees only their own cards — and the scratch date and countdown automatically
+       adjust to match.</p>
+    <p>Nothing is stored on the server. The link <em>is</em> the configuration, so
+       creating a custom invite never requires editing code or redeploying.</p>
+    <p>The plain site address, with no <code>?e=</code> parameter, displays all four
+       functions. Use it for guests invited to the full celebration.</p>
+  </div>
+</main>
+
+<script>
+/* Kept in sync with CONFIG.events ids in script.js */
+const EVENTS = [
+  { id: 'tilak-sangeet', name: 'Royal Welcome & Rhythm',    sub: 'Tilak Ceremony & Sangeet', when: '02 Mar · 6 pm' },
+  { id: 'haldi-bhaat',   name: 'Yellow Affair & Family Ties', sub: 'Haldi & Bhaat',           when: '03 Mar · 11 am' },
+  { id: 'wedding',       name: 'Divine Beginning',          sub: 'Baraat & Varmala',         when: '03 Mar · 6 pm' },
+  { id: 'reception',     name: 'Velvet Evening',            sub: 'Reception Ceremony',       when: '05 Mar · 6 pm' },
+];
+
+const SITE = new URL('groom.html', location.href).href;
+
+const host = document.getElementById('events');
+const out  = document.getElementById('link');
+const note = document.getElementById('note');
+
+EVENTS.forEach((e) => {
+  const l = document.createElement('label');
+  l.className = 'evt';
+  l.innerHTML = '<input type="checkbox" value="' + e.id + '" />'
+              + '<span class="evt-name"><span class="evt-title"></span><span class="evt-sub"></span></span>'
+              + '<span class="evt-when"></span>';
+  l.querySelector('.evt-title').textContent = e.name;
+  l.querySelector('.evt-sub').textContent = e.sub;
+  l.querySelector('.evt-when').textContent = e.when;
+  host.appendChild(l);
+});
+
+const boxes  = () => [...host.querySelectorAll('input')];
+const chosen = () => boxes().filter(b => b.checked).map(b => b.value);
+
+function build() {
+  const picked = chosen();
+  const business   = document.getElementById('business').checked;
+  const attendance = document.getElementById('attendance').checked;
+  const params = [];
+  let msg;
+
+  if (!picked.length) {
+    msg = 'No functions ticked — this shows every function.';
+  } else if (picked.length === EVENTS.length) {
+    msg = 'Every function ticked, so no list is needed.';
+  } else {
+    params.push('e=' + picked.join(','));
+    msg = picked.length + ' of ' + EVENTS.length + ' functions. This guest sees only those cards.';
+  }
+
+  if (!business) {
+    params.push('b=0');
+    msg += ' Business Details hidden.';
+  }
+  if (!attendance) {
+    params.push('a=0');
+    msg += ' Confirm Your Presence hidden.';
+  }
+
+  const url = SITE + (params.length ? '?' + params.join('&') : '');
+  out.value = url;
+  note.textContent = params.length ? msg : msg + ' This is the plain invitation.';
+  note.className = 'note';
+  return url;
+}
+
+host.addEventListener('change', build);
+document.getElementById('business').addEventListener('change', build);
+document.getElementById('attendance').addEventListener('change', build);
+document.getElementById('all').addEventListener('click', () => { boxes().forEach(b => b.checked = true); build(); });
+document.getElementById('none').addEventListener('click', () => { boxes().forEach(b => b.checked = false); build(); });
+
+document.getElementById('copy').addEventListener('click', async () => {
+  const url = build();
+  try {
+    await navigator.clipboard.writeText(url);
+    note.textContent = 'Copied.';
+  } catch (err) {
+    out.select();
+    note.textContent = 'Could not copy automatically — the link is selected, press Ctrl+C.';
+    note.className = 'note warn';
+  }
+});
+
+document.getElementById('wa').addEventListener('click', () => {
+  const url = build();
+  const text = 'With joyous hearts, we invite you to celebrate the wedding of Vipul & Aanchal.\n\n' + url;
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+});
+
+document.getElementById('open').addEventListener('click', () => {
+  window.open(build(), '_blank', 'noopener');
+});
+
+build();
+</script>
+</body>
+</html>

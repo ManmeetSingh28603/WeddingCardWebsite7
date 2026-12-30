@@ -1228,10 +1228,10 @@ function initScratch() {
 
   let sand = [], sandRAF = null, sandAccum = 0;
   const FOIL = {
-    stops: ['#fbdfe2', '#f6c8cd', '#efb2b9', '#e299a2', '#d1848e'],
-    sheen: 'rgba(255,246,247,.5)',
-    label: 'rgba(122,58,66,.95)',
-    sand:  ['#f6c8cd', '#efb2b9', '#e299a2', '#d1848e', '#fdeef0'],
+    stops: ['#f5dfa8', '#e4c27a', '#caa052', '#b08438', '#e9cc8c'],
+    sheen: 'rgba(255,250,235,.52)',
+    label: 'rgba(60,29,78,.95)',
+    sand:  ['#f5dfa8', '#e4c27a', '#caa052', '#b08438', '#fdf0cf'],
   };
   let SAND_COLORS = FOIL.sand.slice();
   let paletteReady = false;
@@ -1477,7 +1477,7 @@ function initScratch() {
     pCtx.scale(dpr, dpr);
     petalCv.classList.add('active');
 
-    const COLORS = ['#f2a8c0', '#e88bab', '#f6c2d2', '#dd7fa2', '#f9d6e0'];
+    const COLORS = ['#e4c27a', '#f2da9e', '#c99be0', '#d8b4e8', '#fae8c3'];
     const petals = Array.from({ length: 46 }, () => ({
       x: Math.random() * r.width,
       y: -20 - Math.random() * r.height * 0.6,
