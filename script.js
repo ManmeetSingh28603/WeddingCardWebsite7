@@ -47,6 +47,7 @@ const CONFIG = {
   invite: {
     param: 'e',
     detailsParam: 'b',
+    attendParam: 'a',
   },
 
   scratch: {
@@ -156,6 +157,19 @@ const CONFIG = {
       { name: 'Vivek Singhal',     shown: '99561 61861', tel: '919956161861' },
     ],
   },
+
+  /* Left blank so guest details/IDs are never posted to another couple's
+     Google Sheet. Add your own deployed Google Apps Script /exec URL here. */
+  attendance: {
+    endpoint: '',
+    travelModes: ['Flight', 'Train', 'Car'],
+    ticketlessModes: ['Car'],
+    dateMin: '2027-02-01',
+    dateMax: '2027-03-31',
+    maxFileMB: 10,
+    maxTotalMB: 20,
+    aadhaarRequired: true,
+  },
 };
 
 const CFG = { reducedMotion: false };
@@ -176,6 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initFooter();
   initBusinessDetails();
   initRsvp();
+  initAttendance();
   initCountdownSection();
   initScratch();
 });
@@ -540,7 +555,7 @@ function initRsvp() {
   const section = document.getElementById('rsvp');
   if (!section) return;
 
-  section.querySelectorAll('.rsvp-rule, .rsvp-heading, .rsvp-sub-rule, .rsvp-note, .rsvp-side, .rsvp-row')
+  section.querySelectorAll('.rsvp-rule, .rsvp-heading, .rsvp-sub-rule, .rsvp-note, .rsvp-side, .rsvp-row, .attend')
     .forEach((n, i) => n.style.setProperty('--rsvp-delay', `${i * 90}ms`));
 
   if (CFG.reducedMotion) { section.classList.add('is-visible'); return; }
@@ -550,6 +565,378 @@ function initRsvp() {
     section.classList.add('is-visible');
     obs.disconnect();
   }, { threshold: 0.16, rootMargin: '0px 0px -10% 0px' }).observe(section);
+}
+
+
+/* ============================================================
+   ATTENDANCE FORM
+   ============================================================ */
+function wantsAttendance() {
+  try {
+    const key = (CONFIG.invite || {}).attendParam || 'a';
+    const raw = new URLSearchParams(location.search).get(key);
+    if (raw === null) return true;
+    return !/^(0|no|off|false)$/i.test(raw.trim());
+  } catch (_) { return true; }
+}
+
+function initAttendance() {
+  const wrap = document.getElementById('attend');
+  const form = document.getElementById('attendForm');
+  if (!wrap || !form) return;
+  if (!wantsAttendance()) { wrap.remove(); return; }
+
+  const A  = CONFIG.attendance || {};
+  const id = (x) => document.getElementById(x);
+
+  const fName     = id('afName');
+  const fMembers  = id('afMembers');
+  const fPhone    = id('afPhone');
+  const fArrive   = id('afArrive');
+  const fArriveBy = id('afArriveBy');
+  const fDepart   = id('afDepart');
+  const fDepartBy = id('afDepartBy');
+  const fTrap     = id('afWebsite');
+  const submit    = id('afSubmit');
+  const status    = id('afStatus');
+  const done      = id('attendDone');
+  const again     = id('attendAgain');
+
+  const MAX_MB       = Number(A.maxFileMB) || 10;
+  const MAX_TOTAL_MB = Number(A.maxTotalMB) || 20;
+  const EXT_OK = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'gif', 'bmp', 'pdf', 'doc', 'docx'];
+
+  const wantsFile = A.aadhaarRequired !== false;
+  if (!wantsFile) {
+    const field = id('afAadhaarField');
+    if (field) field.remove();
+  }
+
+  if (!A.endpoint) {
+    console.warn('[RSVP] CONFIG.attendance.endpoint is empty — add your Google Apps Script /exec URL to enable submissions.');
+  }
+
+  const fillSelect = (sel, values) => {
+    (values || []).forEach((label) => {
+      const opt = document.createElement('option');
+      opt.value = label;
+      opt.textContent = label;
+      sel.appendChild(opt);
+    });
+  };
+  fillSelect(fArriveBy, A.travelModes);
+  fillSelect(fDepartBy, A.travelModes);
+
+  [fArrive, fDepart].forEach((d) => {
+    if (A.dateMin) d.min = A.dateMin;
+    if (A.dateMax) d.max = A.dateMax;
+  });
+  fArrive.addEventListener('change', () => {
+    fDepart.min = fArrive.value || A.dateMin || '';
+    if (fDepart.value && fArrive.value && fDepart.value < fArrive.value) fDepart.value = '';
+  });
+
+  const errNode = (input) => form.querySelector(`[data-error-for="${input.id}"]`);
+
+  function err(input, msg, box) {
+    const p = errNode(input);
+    if (p) { p.textContent = msg; p.classList.add('is-shown'); }
+    (box || input).classList.add('is-bad');
+    input.setAttribute('aria-invalid', 'true');
+  }
+  function clearErr(input, box) {
+    const p = errNode(input);
+    if (p) { p.textContent = ''; p.classList.remove('is-shown'); }
+    (box || input).classList.remove('is-bad');
+    input.removeAttribute('aria-invalid');
+  }
+
+  [fName, fMembers, fPhone, fArrive, fDepart, fArriveBy, fDepartBy].forEach((i) => {
+    i.addEventListener('input',  () => clearErr(i));
+    i.addEventListener('change', () => clearErr(i));
+  });
+
+  function makeUpload(inputId, emptyLabel) {
+    const input = id(inputId);
+    if (!input) return null;
+    const field = input.closest('.af-field');
+    const box   = field && field.querySelector('.af-file');
+    const text  = box && box.querySelector('.af-file-text');
+
+    const ctl = {
+      input, field, box, picked: [],
+      clear() {
+        ctl.picked = [];
+        input.value = '';
+        if (box) box.classList.remove('is-filled');
+        if (text) text.textContent = emptyLabel;
+        clearErr(input, box);
+      },
+    };
+
+    input.addEventListener('change', async () => {
+      clearErr(input, box);
+      ctl.picked = [];
+      if (box) box.classList.remove('is-filled');
+
+      const files = input.files ? Array.prototype.slice.call(input.files) : [];
+      if (!files.length) { if (text) text.textContent = emptyLabel; return; }
+
+      for (let i = 0; i < files.length; i++) {
+        const ext = (files[i].name.split('.').pop() || '').toLowerCase();
+        if (EXT_OK.indexOf(ext) === -1) {
+          input.value = '';
+          if (text) text.textContent = emptyLabel;
+          err(input, 'Please attach images, PDFs or Word documents only.', box);
+          return;
+        }
+      }
+
+      if (text) text.textContent = files.length > 1 ? 'Reading ' + files.length + ' files…' : 'Reading…';
+      try {
+        const doneFiles = [];
+        for (let j = 0; j < files.length; j++) doneFiles.push(await prepareUpload(files[j]));
+        ctl.picked = doneFiles;
+        if (text) text.textContent = doneFiles.length === 1
+          ? doneFiles[0].name
+          : doneFiles.length + ' files attached';
+        if (box) box.classList.add('is-filled');
+      } catch (e) {
+        input.value = '';
+        ctl.picked = [];
+        if (text) text.textContent = emptyLabel;
+        err(input, (e && e.message) || 'That file could not be read.', box);
+      }
+    });
+
+    return ctl;
+  }
+
+  const upAadhaar = wantsFile ? makeUpload('afAadhaar', 'Choose a file') : null;
+  const upArrive  = makeUpload('afArriveTicket', 'Attach ticket');
+  const upDepart  = makeUpload('afDepartTicket', 'Attach ticket');
+  const uploads   = [upAadhaar, upArrive, upDepart].filter(Boolean);
+
+  const ticketless = (A.ticketlessModes || []).map((s) => String(s).toLowerCase());
+  const syncTicket = (sel, up) => {
+    if (!up || !up.field) return;
+    const show = !!sel.value && ticketless.indexOf(sel.value.toLowerCase()) === -1;
+    if (!show) up.clear();
+    up.field.hidden = !show;
+  };
+  fArriveBy.addEventListener('change', () => syncTicket(fArriveBy, upArrive));
+  fDepartBy.addEventListener('change', () => syncTicket(fDepartBy, upDepart));
+
+  async function prepareUpload(file) {
+    const small = await shrinkImage(file);
+    if (small.size > MAX_MB * 1024 * 1024) {
+      const mb = (small.size / 1024 / 1024).toFixed(1);
+      throw new Error(`That file is ${mb} MB. Please attach one under ${MAX_MB} MB.`);
+    }
+    return {
+      name: small.name,
+      type: small.type || 'application/octet-stream',
+      data: await readBase64(small),
+    };
+  }
+
+  async function shrinkImage(file) {
+    if (!/^image\//i.test(file.type)) return file;
+    if (/heic|heif/i.test(file.type)) return file;
+    if (file.size <= 900 * 1024) return file;
+    if (typeof createImageBitmap !== 'function' || typeof File !== 'function') return file;
+
+    let bmp;
+    try { bmp = await createImageBitmap(file); } catch (e) { return file; }
+
+    const scale = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width  * scale));
+    const h = Math.max(1, Math.round(bmp.height * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { if (bmp.close) bmp.close(); return file; }
+    ctx.drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close();
+
+    const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.82));
+    if (!blob || blob.size >= file.size) return file;
+
+    const base = file.name.replace(/\.[^.]+$/, '') || 'aadhaar';
+    return new File([blob], `${base}.jpg`, { type: 'image/jpeg' });
+  }
+
+  function readBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onerror = () => reject(new Error('That file could not be read.'));
+      r.onload  = () => {
+        const s = String(r.result);
+        const comma = s.indexOf(',');
+        resolve(comma === -1 ? s : s.slice(comma + 1));
+      };
+      r.readAsDataURL(blob);
+    });
+  }
+
+  function tidyPhone(raw) {
+    let d = String(raw || '').replace(/\D/g, '');
+    if (d.length === 12 && d.slice(0, 2) === '91') d = d.slice(2);
+    else if (d.length === 11 && d[0] === '0')      d = d.slice(1);
+    return d;
+  }
+
+  function validate() {
+    let first = null;
+    const fail = (input, msg, box) => { err(input, msg, box); if (!first) first = input; };
+
+    if (fName.value.trim().length < 2) fail(fName, 'Please give your name.');
+
+    const members = Number(fMembers.value);
+    if (!Number.isFinite(members) || members < 1 || members > 30 || members % 1 !== 0) {
+      fail(fMembers, 'A whole number from 1 to 30.');
+    }
+
+    const phone = tidyPhone(fPhone.value);
+    const phoneOk = phone.length === 10 ? /^[6-9]/.test(phone) : (phone.length > 10 && phone.length <= 15);
+    if (!phoneOk) fail(fPhone, 'Please give a valid mobile number.');
+
+    if (!fArrive.value) fail(fArrive, 'Please pick a date.');
+    if (!fDepart.value) fail(fDepart, 'Please pick a date.');
+    if (fArrive.value && fDepart.value && fDepart.value < fArrive.value) {
+      fail(fDepart, 'This is before you arrive.');
+    }
+
+    if (!fArriveBy.value) fail(fArriveBy, 'Please choose one.');
+    if (!fDepartBy.value) fail(fDepartBy, 'Please choose one.');
+
+    if (upAadhaar && !upAadhaar.picked.length) {
+      fail(upAadhaar.input, 'Please attach the Aadhaar card.', upAadhaar.box);
+    }
+
+    return first;
+  }
+
+  const attachedBytes = () => uploads.reduce(
+    (n, u) => n + (u.picked || []).reduce(
+      (m, f) => m + Math.ceil(f.data.length * 3 / 4), 0), 0);
+
+  const say = (msg, bad) => {
+    status.textContent = msg;
+    status.classList.toggle('is-bad', !!bad);
+    status.classList.add('is-shown');
+  };
+  const hush = () => {
+    status.textContent = '';
+    status.classList.remove('is-shown', 'is-bad');
+  };
+  function setSending(on) {
+    submit.disabled = on;
+    submit.classList.toggle('is-sending', on);
+    const label = submit.querySelector('.af-submit-label');
+    if (label) label.textContent = on ? 'Sending' : 'Send confirmation';
+  }
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (submit.disabled) return;
+    hush();
+
+    const bad = validate();
+    if (bad) {
+      bad.focus({ preventScroll: true });
+      const up = uploads.find((u) => u.input === bad);
+      const target = (up && up.box) || bad;
+      target.scrollIntoView({ block: 'center', behavior: CFG.reducedMotion ? 'auto' : 'smooth' });
+      return;
+    }
+
+    if (!A.endpoint) {
+      say('The form is not connected yet. Please call us on the numbers above and we will note you down.', true);
+      return;
+    }
+
+    const total = attachedBytes();
+    if (total > MAX_TOTAL_MB * 1024 * 1024) {
+      say(`Those attachments come to ${(total / 1048576).toFixed(1)} MB together, ` +
+          `over the ${MAX_TOTAL_MB} MB limit. Please attach smaller files, or send ` +
+          `the tickets on WhatsApp instead.`, true);
+      return;
+    }
+
+    setSending(true);
+    say('Sending your details…', false);
+
+    try {
+      const res = await fetch(A.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          name:      fName.value.trim(),
+          members:   Number(fMembers.value),
+          arrive:    fArrive.value,
+          arriveBy:  fArriveBy.value,
+          depart:    fDepart.value,
+          departBy:  fDepartBy.value,
+          phone:     tidyPhone(fPhone.value),
+          side:      'groom',
+          files: {
+            aadhaar:      upAadhaar ? upAadhaar.picked : [],
+            arriveTicket: upArrive  ? upArrive.picked  : [],
+            departTicket: upDepart  ? upDepart.picked  : [],
+          },
+          website:   fTrap ? fTrap.value : '',
+        }),
+        redirect: 'follow',
+      });
+
+      const out = await res.json().catch(() => null);
+      if (!out || out.ok !== true) {
+        const refusal = new Error((out && out.error) || 'We could not save your details. Please try again.');
+        refusal.forGuest = true;
+        throw refusal;
+      }
+
+      setSending(false);
+      hush();
+      form.hidden = true;
+      done.hidden = false;
+      done.scrollIntoView({ block: 'center', behavior: CFG.reducedMotion ? 'auto' : 'smooth' });
+    } catch (e) {
+      setSending(false);
+      say(e && e.forGuest
+        ? e.message
+        : 'We could not reach the server. Please check your connection and try again — or call us on the numbers above.', true);
+    }
+  });
+
+  form.addEventListener('reset', () => {
+    setTimeout(() => {
+      uploads.forEach((u) => u.clear());
+      if (upArrive && upArrive.field) upArrive.field.hidden = true;
+      if (upDepart && upDepart.field) upDepart.field.hidden = true;
+    }, 0);
+    fDepart.min = A.dateMin || '';
+    form.querySelectorAll('.af-error.is-shown').forEach((p) => {
+      p.textContent = '';
+      p.classList.remove('is-shown');
+    });
+    form.querySelectorAll('.is-bad').forEach((n) => n.classList.remove('is-bad'));
+    form.querySelectorAll('[aria-invalid]').forEach((n) => n.removeAttribute('aria-invalid'));
+    hush();
+    setSending(false);
+  });
+
+  if (again) {
+    again.addEventListener('click', () => {
+      form.reset();
+      done.hidden = true;
+      form.hidden = false;
+      fName.focus({ preventScroll: true });
+      form.scrollIntoView({ block: 'center', behavior: CFG.reducedMotion ? 'auto' : 'smooth' });
+    });
+  }
 }
 
 
