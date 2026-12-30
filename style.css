@@ -1085,7 +1085,9 @@ body.has-open-card { overflow: hidden; }
   width: 100%;
   overflow: hidden;
   background: linear-gradient(180deg, #f7f2ea 0%, #f8f1e2 16%, #f7efdf 46%, #f4ead7 100%);
-  padding-bottom: clamp(88px, 22vw, 130px);
+  padding: clamp(56px, 8vh, 80px) 0;
+  display: grid;
+  place-items: center;
 }
 .bl-page::before {
   content: "";
@@ -1119,7 +1121,7 @@ body.has-open-card { overflow: hidden; }
   position: absolute;
   left: 0; right: 0; bottom: 0;
   z-index: 1;
-  height: clamp(70px, 16vw, 120px);
+  height: clamp(32px, 8vw, 56px);
   pointer-events: none;
   background: linear-gradient(0deg, var(--bl-handoff) 0%, transparent 100%);
 }
@@ -1130,7 +1132,7 @@ body.has-open-card { overflow: hidden; }
   z-index: 2;
   width: min(90vw, 400px);
   margin: 0 auto;
-  padding: clamp(56px, 9vh, 84px) 0 clamp(16px, 3vh, 28px);
+  padding: 0;
   text-align: center;
 }
 .bl-heading {
