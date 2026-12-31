@@ -1089,8 +1089,10 @@ function initIntro() {
   const screen = document.getElementById('introScreen');
   if (!screen) return;
 
-  const film = document.getElementById('introVideo');
+  const env = document.getElementById('midnightEnv');
   const dissolve = document.getElementById('ivoryDissolve');
+  const prompt = document.getElementById('introPrompt');
+  const promptText = document.getElementById('introPromptText');
 
   let begun = false, finished = false, touchHandled = false, begunAt = 0;
   lockScroll(true);
@@ -1099,8 +1101,8 @@ function initIntro() {
     if (finished) return;
     finished = true;
     startBgMusic();
+    if (prompt) prompt.classList.add('is-gone');
     screen.classList.add('is-fading');
-
     if (dissolve) dissolve.classList.add('is-active');
 
     let torn = false;
@@ -1112,8 +1114,8 @@ function initIntro() {
     };
 
     revealHero();
-    setTimeout(() => screen.remove(), 1600);
-    setTimeout(teardown, 2400);
+    setTimeout(() => screen.remove(), 1450);
+    setTimeout(teardown, 2200);
   };
 
   const begin = () => {
@@ -1122,41 +1124,19 @@ function initIntro() {
     begunAt = Date.now();
     startBgMusic();
 
-    if (!film) { finish(); return; }
-    try { film.currentTime = 0; } catch (_) {}
-    film.muted = true;
-    film.playsInline = true;
-    const p = film.play();
-    if (p && p.catch) p.catch(() => finish());
-
-    const cutAt = parseFloat(film.dataset.filmEnd);
-    const cut = Number.isFinite(cutAt) && cutAt > 0 ? cutAt : null;
-    if (cut) {
-      film.addEventListener('timeupdate', () => {
-        if (film.currentTime >= cut) { film.pause(); finish(); }
-      });
+    if (!env) { finish(); return; }
+    if (prompt && promptText) {
+      promptText.textContent = 'Opening…';
+      prompt.classList.add('is-playing');
     }
-    film.addEventListener('ended', finish, { once: true });
-    const full = Number.isFinite(film.duration) && film.duration > 0 ? film.duration : 10;
-    const len = cut ? Math.min(cut, full) : full;
-    setTimeout(finish, Math.round(len * 1000) + 6000);
+    screen.classList.add('is-opening');
+
+    // Let the seal release, 3D flap flip upward, and monogram card rise before dissolving into the hero
+    const openMs = CFG.reducedMotion ? 120 : 2150;
+    setTimeout(finish, openMs);
   };
 
-  if (film) {
-    film.addEventListener('error', () => {
-      if (begun || finished) return;
-      finished = true;
-      screen.remove();
-      if (dissolve) dissolve.remove();
-      lockScroll(false);
-      revealHero();
-      ['pointerup', 'touchend', 'click'].forEach((ev) => {
-        document.addEventListener(ev, startBgMusic, { once: true, passive: true });
-      });
-    }, { once: true });
-  }
-
-  const SKIP_AFTER_MS = 700;
+  const SKIP_AFTER_MS = 650;
   const onGesture = () => {
     if (begun) {
       if (Date.now() - begunAt > SKIP_AFTER_MS) finish();
@@ -1228,10 +1208,10 @@ function initScratch() {
 
   let sand = [], sandRAF = null, sandAccum = 0;
   const FOIL = {
-    stops: ['#f5dfa8', '#e4c27a', '#caa052', '#b08438', '#e9cc8c'],
-    sheen: 'rgba(255,250,235,.52)',
-    label: 'rgba(60,29,78,.95)',
-    sand:  ['#f5dfa8', '#e4c27a', '#caa052', '#b08438', '#fdf0cf'],
+    stops: ['#ebd6a6', '#d4b272', '#b38e4c', '#967238', '#e3c78c'],
+    sheen: 'rgba(255,250,235,.50)',
+    label: 'rgba(11,26,43,.95)',
+    sand:  ['#ebd6a6', '#d4b272', '#b38e4c', '#967238', '#f6e7c4'],
   };
   let SAND_COLORS = FOIL.sand.slice();
   let paletteReady = false;
@@ -1477,7 +1457,7 @@ function initScratch() {
     pCtx.scale(dpr, dpr);
     petalCv.classList.add('active');
 
-    const COLORS = ['#e4c27a', '#f2da9e', '#c99be0', '#d8b4e8', '#fae8c3'];
+    const COLORS = ['#d7b878', '#efe6d6', '#7b9ab5', '#b9cbda', '#ebd5a3'];
     const petals = Array.from({ length: 46 }, () => ({
       x: Math.random() * r.width,
       y: -20 - Math.random() * r.height * 0.6,

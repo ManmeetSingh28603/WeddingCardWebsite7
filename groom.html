@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
   <meta name="color-scheme" content="only dark" />
-  <meta name="theme-color" content="#3c1d4e" />
+  <meta name="theme-color" content="#091829" />
   <title>Vipul &amp; Aanchal — Wedding Invitation</title>
 
   <meta name="description" content="With the blessing of Bhagwan Shiv &amp; Shiv Pariwar, Ram Autar Singhal &amp; Daya Singhal request your gracious presence at the wedding of Vipul &amp; Aanchal — 02 to 05 March 2027. #VIPulledAANCHAL" />
@@ -18,17 +18,18 @@
   <meta name="twitter:title" content="Vipul &amp; Aanchal — Wedding Invitation" />
   <meta name="twitter:description" content="02 – 05 March 2027 · Bithoor, Kanpur &amp; Lucknow · #VIPulledAANCHAL" />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233c1d4e' stroke='%23e4c27a' stroke-width='2'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle' fill='%23e4c27a' font-family='serif'%3E%E0%A5%90%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23091829' stroke='%23d7b878' stroke-width='2'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle' fill='%23d7b878' font-family='serif'%3E%E0%A5%90%3C/text%3E%3C/svg%3E" />
 
-  <!-- Italiana = opened card titles & footer names · Cinzel = display caps ·
-       Cormorant Garamond = body · DM Sans = eyebrows and small caps ·
-       Pinyon Script = couple names -->
+  <!-- Great Vibes & Pinyon Script = ornate gold copperplate · Cinzel = wide-tracked serif caps ·
+       Cormorant Garamond = editorial body · DM Sans = micro eyebrows · Italiana = modal titles -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@400;500&family=Italiana&family=Pinyon+Script&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@400;500&family=Great+Vibes&family=Italiana&family=Pinyon+Script&display=swap" rel="stylesheet" />
 
-  <!-- The ground of the card the gate opens onto — fetched while the film plays. -->
-  <link rel="preload" as="image" href="assets/hero/floral_frame.webp" />
+  <link rel="preload" as="image" href="assets/hero/midnight-envelope-base.jpg" />
+  <link rel="preload" as="image" href="assets/hero/midnight-floral-bg.jpg" />
+  <link rel="preload" as="image" href="assets/hero/midnight-bow-seal.png" />
+  <link rel="preload" as="image" href="assets/hero/midnight-rings.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -59,19 +60,49 @@
 
 <div id="device-frame">
 
-  <!-- Intro — tap-to-begin sealed envelope gate -->
+  <!-- Intro — Photorealistic Midnight Navy 3D Satin-Bow & Gold-Ring Envelope -->
   <div class="intro-screen is-active" id="introScreen"
        role="button" tabindex="0" aria-label="Tap to open the invitation">
     <div class="intro-paper" aria-hidden="true"></div>
 
-    <video class="intro-film" id="introVideo"
-           data-shape="portrait" data-film-end="5"
-           src="assets/video/envelope-opening.mp4"
-           poster="assets/hero/envelope_poster.jpg"
-           muted playsinline webkit-playsinline preload="auto"
-           disablepictureinpicture aria-hidden="true"></video>
+    <div class="env-scene" id="midnightEnv" aria-hidden="true">
+      <!-- Warm velvet-navy interior revealed as the envelope opens -->
+      <div class="env-back"></div>
 
-    <div class="intro-scrim" aria-hidden="true"></div>
+      <!-- Subtle golden stardust sparkles rising when opening -->
+      <div class="env-sparkles">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+
+      <!-- Peeking midnight-navy monogram card with interlocking gold & diamond rings -->
+      <div class="env-card">
+        <img class="env-card-rings" src="assets/hero/midnight-rings.png" alt="" draggable="false" />
+        <span class="env-card-mono">V</span>
+        <span class="env-card-rule"><i></i><span>and</span><i></i></span>
+        <span class="env-card-mono">A</span>
+        <span class="env-card-date">02 . 03 . 27</span>
+      </div>
+
+      <!-- Photorealistic lower V-pocket (sliced precisely along the gold V-flap edges) -->
+      <div class="env-pocket-photo"></div>
+
+      <!-- Photorealistic upper embossed gold-floral V-flap with 3D flip + champagne liner backface -->
+      <div class="env-flap">
+        <div class="env-flap-face env-flap-front"></div>
+        <div class="env-flap-face env-flap-back"></div>
+      </div>
+
+      <!-- Dusty-blue satin bow & scalloped ivory gold-ring wax seal -->
+      <div class="env-seal">
+        <img src="assets/hero/midnight-bow-seal.png" alt="" draggable="false" />
+      </div>
+    </div>
+
+    <div class="intro-prompt" id="introPrompt">
+      <span class="intro-prompt-rule"></span>
+      <span class="intro-prompt-text" id="introPromptText">Tap to open</span>
+      <span class="intro-prompt-rule"></span>
+    </div>
   </div>
   <div class="ivory-dissolve" id="ivoryDissolve" aria-hidden="true"></div>
 
